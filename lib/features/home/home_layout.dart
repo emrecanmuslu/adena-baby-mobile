@@ -46,7 +46,7 @@ List<RecordType> _parse(dynamic v) {
     final out = <RecordType>[];
     for (final e in v) {
       if (e is String) {
-        for (final t in RecordType.values) {
+        for (final t in RecordType.visibleValues) {
           if (t.name == e && !out.contains(t)) {
             out.add(t);
             break;

@@ -104,7 +104,8 @@ class _EditorState extends State<_Editor> {
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted)),
               ),
-              for (final t in kHomeCardChoices) _row(t),
+              for (final t in kHomeCardChoices)
+                if (t.isVisible) _row(t),
               const SizedBox(height: 6),
               AdSaveButton(
                 label: _saving ? tr('Kaydediliyor…') : tr('Kaydet'),

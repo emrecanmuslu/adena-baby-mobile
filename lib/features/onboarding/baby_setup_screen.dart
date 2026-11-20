@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/adena_icons.dart';
 import '../../core/api_error.dart';
@@ -236,6 +237,8 @@ class _BabySetupScreenState extends ConsumerState<BabySetupScreen> {
               ),
               const SizedBox(height: 22),
 
+              // Play-lite: bekleme (gebelik) modu yok → hep "doğdu".
+              if (!kPlayLite)
               AdField(
                   label: tr('Bebek doğdu mu?'),
                   child: AdSides(

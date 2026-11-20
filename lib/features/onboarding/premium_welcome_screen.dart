@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
+import '../../core/config.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/adena_icons.dart';
 import '../../core/analytics_service.dart';
@@ -559,7 +560,7 @@ class _PremiumWelcomeScreenState extends ConsumerState<PremiumWelcomeScreen> {
         _Row('shield', tr('Reklamsız kullanım'), tr('Reklamlı'), tr('Reklamsız')),
         _Row('family', tr('Aile & bakıcı paylaşımı'), null, tr('Sınırsız')),
         _Row('cloud', tr('Bulut yedekleme'), null, tr('Otomatik')),
-        _Row('doc', tr('Doktora hazır PDF rapor'), null, null),
+        if (!kPlayLite) _Row('doc', tr('Doktora hazır PDF rapor'), null, null),
         _Row('bell', tr('Hatırlatıcılar'), tr('2 tane'), tr('Sınırsız')),
       ];
 

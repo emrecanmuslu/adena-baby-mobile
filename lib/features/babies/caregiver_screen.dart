@@ -54,7 +54,11 @@ class CaregiverScreen extends ConsumerWidget {
                     tr('Ekip üyeleri kayıt ekledikçe burada canlı olarak görünür.'));
               }
               return Column(
-                children: [for (final e in events) _ActivityRow(event: e)],
+                children: [
+                  for (final e in events)
+                    // Play-lite: ilaç/randevu/belirti etkinlikleri gösterilmez.
+                    if (_typeOf(e.action).isVisible) _ActivityRow(event: e),
+                ],
               );
             },
           ),

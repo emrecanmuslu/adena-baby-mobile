@@ -84,6 +84,7 @@ jobs:
           flutter build appbundle --release
           --dart-define-from-file=dart_defines.json
           --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url || 'https://api.adenababy.com/api/v1' }}
+          --dart-define=PLAY_LITE=true
           --build-number=${{ steps.vc.outputs.code }}
 
       - name: Play'e yükle

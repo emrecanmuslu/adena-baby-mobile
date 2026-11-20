@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/ad_widgets.dart';
+import '../../core/config.dart';
 import '../../core/adena_icons.dart';
 import '../../core/analytics_service.dart';
 import '../../core/api_error.dart';
@@ -125,7 +126,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           const _NudgeBanner(),
           // İlaç & Vitamin planları — yalnız doğmuş bebekte (bekleme modunda
           // modül yok). Zil → buradan 2 dokunuşta plan yönetimi.
-          if (!baby.isExpecting) ...[
+          if (!kPlayLite && !baby.isExpecting) ...[
             adSec(tr('Günlük rutin')),
             _MedicationPlansRow(babyId: baby.id),
           ],
@@ -152,8 +153,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                         color: AppColors.muted, fontWeight: FontWeight.w700)),
               ),
               data: (reminders) {
-                final visible =
-                    reminders.where((r) => !_hidden.contains(r.id)).toList();
+                // Play-lite: aşı/randevu/vitamin-ilaç hatırlatıcıları Medical
+                // sayılır → yalnız beslenme/dürtükleme/özel olanlar listelenir.
+                final visible = reminders
+                    .where((r) => !_hidden.contains(r.id))
+                    .where((r) => !kPlayLite ||
+                        const {'feed', 'nudge', 'custom'}.contains(r.type))
+                    .toList();
                 if (visible.isEmpty) return const _Empty();
                 return Column(
                   children: [
@@ -361,6 +367,7 @@ class _Empty extends StatelessWidget {
           Text(tr('Henüz hatırlatıcı yok'),
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
+          if (!kPlayLite)
           Text(tr('İlaç, vitamin, randevu ya da kendi istediğin için bir hatırlatıcı ekle.'),
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -487,7 +494,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
               label: tr('Başlık'),
               child: AdInput(
                 controller: _title,
-                hint: tr('örn. D vitamini, Doktoru ara'),
+                hint: kPlayLite ? tr('Başlık') : tr('örn. D vitamini, Doktoru ara'),
                 capitalization: TextCapitalization.sentences,
               ),
             ),

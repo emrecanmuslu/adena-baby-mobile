@@ -27,6 +27,10 @@ class ExpectingHome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Play-lite: gebelik takibi (hafta sayacı, fetal gelişim, anne takibi)
+    // Android'de yok. Bekleyen bebek (ör. iOS'taki aile üyesinden senkron)
+    // sade bir kartla görünür; yalnız "doğdu" geçişi açık.
+    if (kPlayLite) return _LiteWaiting(baby: baby);
     final due = baby.dueDate;
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);
@@ -559,6 +563,51 @@ class _NoDue extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Play-lite bekleme kartı — gebelik içeriği olmadan, yalnız "doğdu" CTA'sı.
+class _LiteWaiting extends StatelessWidget {
+  final Baby baby;
+  const _LiteWaiting({required this.baby});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(32, 12, 32, 36),
+      children: [
+        const SyncStatusBanner(),
+        const SizedBox(height: 60),
+        const Center(child: Text('👶', style: TextStyle(fontSize: 56))),
+        const SizedBox(height: 12),
+        Text(tr('Bebeğinizi bekliyoruz 💛'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 22),
+        FilledButton(
+          onPressed: () {
+            if (!baby.canFullWrite) {
+              showAdToast(context, tr('Bu işlem için ebeveyn/sahip olmalısın'));
+              return;
+            }
+            openBornFlow(context);
+          },
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          child: Text(tr('🎉  Bebeğim Doğdu'),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(tr('Tarihi seç, takip moduna otomatik geçilir.'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.muted, fontSize: 12)),
+        ),
+      ],
     );
   }
 }

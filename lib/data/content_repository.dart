@@ -1,8 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
+import '../core/config.dart';
 import '../core/providers.dart';
 import '../models/article.dart';
+
+/// Play-lite: tıbbi referans sayılabilecek kategoriler (sağlık, gebelik,
+/// doğum sonrası) Android'de listelenmez; uyku/beslenme/pratik vb. kalır.
+const Set<String> kLiteHiddenArticleCategories = {'saglik', 'gebelik', 'postpartum'};
 
 /// Uzman içeriği (kategori + makale) API katmanı — salt okunur.
 class ContentRepository {
@@ -14,6 +19,8 @@ class ContentRepository {
     final data = resp.data as List<dynamic>;
     return data
         .map((e) => ArticleCategory.fromJson(e as Map<String, dynamic>))
+        .where((c) =>
+            !kPlayLite || !kLiteHiddenArticleCategories.contains(c.slug))
         .toList();
   }
 
@@ -24,7 +31,11 @@ class ContentRepository {
     if (ageMonths != null) query['age_months'] = ageMonths;
     final resp = await _api.dio.get('/content/articles', queryParameters: query);
     final data = resp.data as List<dynamic>;
-    return data.map((e) => Article.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => Article.fromJson(e as Map<String, dynamic>))
+        .where((a) =>
+            !kPlayLite || !kLiteHiddenArticleCategories.contains(a.categorySlug))
+        .toList();
   }
 
   Future<Article> article(String slug) async {

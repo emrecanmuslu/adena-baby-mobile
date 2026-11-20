@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/age.dart';
 import '../../core/api_error.dart';
@@ -139,9 +140,11 @@ class _Today extends ConsumerWidget {
     // Yaşam-döngüsü modu (Flo-tarzı) motor modundan ÖNCE gelir: kayıp/gebelik
     // özel deneyimlerdir; TTC ise aktif döngü üstüne "gebe kalma" vurgusu ekler.
     final lc = settings.lifecycleMode;
+    // Play-lite: gebelik/kayıp ekranları yok — bu modlardaki (ör. iOS'ta
+    // ayarlanmış) kullanıcı düz döngü görünümünü görür.
     final children = switch (lc) {
-      CycleLifecycleMode.loss => _loss(context, ref),
-      CycleLifecycleMode.pregnant => _pregnant(context, ref),
+      CycleLifecycleMode.loss when !kPlayLite => _loss(context, ref),
+      CycleLifecycleMode.pregnant when !kPlayLite => _pregnant(context, ref),
       _ => switch (status.mode) {
           CycleMode.lochia => _lochia(context, ref),
           CycleMode.waiting => _waiting(context, ref),
@@ -552,7 +555,9 @@ class _Today extends ConsumerWidget {
           icon: Icons.science_outlined,
           body: tr('Ovülasyon testleri (LH) ve servikal mukus takibi tahmini '
               'güçlendirebilir.')),
-      gap(),
+      // Play-lite: takviye/doz önerisi (folik asit) tıbbi tavsiye sayılabilir.
+      if (!kPlayLite) gap(),
+      if (!kPlayLite)
       cycNote(context,
           icon: Icons.medication_outlined,
           body: tr('Gebelik planlıyorsan genellikle günde 400 mikrogram folik asit '

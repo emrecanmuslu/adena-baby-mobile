@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/config.dart';
+
 /// Kayıt tipleri (API ile ortak string değerler).
 enum RecordType {
   diaper,
@@ -17,6 +19,16 @@ enum RecordType {
 
   static RecordType fromString(String s) =>
       RecordType.values.firstWhere((e) => e.name == s, orElse: () => RecordType.feed);
+
+  /// Play-lite'ta (Android) gösterilmeyen "Medical" tipler: ilaç (tedavi
+  /// yönetimi), randevu (sağlık hizmeti), belirti (bakım rehberi = klinik karar
+  /// desteği). Veri silinmez/senkron sürer; yalnız UI'da hiç görünmez.
+  static const Set<RecordType> liteHidden = {medication, appointment, symptom};
+
+  bool get isVisible => !kPlayLite || !liteHidden.contains(this);
+
+  static List<RecordType> get visibleValues =>
+      RecordType.values.where((t) => t.isVisible).toList();
 }
 
 /// Polimorfik kayıt. Tipe özgü alanlar [data] içinde (API_SOZLESME §4).

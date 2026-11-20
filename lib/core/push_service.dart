@@ -10,7 +10,9 @@ import '../data/activity_notif_cache.dart';
 import '../data/feed_reminder_cache.dart';
 import '../data/notification_prefs.dart';
 import '../data/slot_registry.dart';
+import '../models/record.dart';
 import 'api_client.dart';
+import 'config.dart';
 import 'i18n_warm.dart';
 import 'background_sync.dart';
 import 'medication/med_scheduler.dart';
@@ -194,6 +196,13 @@ Future<void> handlePushMessage(RemoteMessage message) async {
   // her zaman yerel basılır.
   if (Platform.isIOS && message.notification != null) return;
 
+  // Play-lite: Medical kayıt bildirimleri (ilaç dozu / ilaç-randevu-belirti
+  // kaydı) gösterilmez. `rtype` backend'e eklenince devreye girer (yoksa geçer).
+  if (kPlayLite &&
+      (type == 'med_dose' ||
+          RecordType.liteHidden.any((t) => t.name == data['rtype']))) {
+    return;
+  }
   if (type == 'family_activity' || type == 'sync_nudge') {
     // Kullanıcı tercihi (varsayılan açık) bunu da yönetir. Sessiz push'larda
     // (aile etkinliği tercihi kapalı üye) body zaten boştur → gösterilecek bir

@@ -1,3 +1,11 @@
+/// Play-lite: Google Play kişisel geliştirici hesabı "Medical" kategorideki
+/// özellikleri (ilaç, aşı, randevu, belirti rehberi, gebelik, sağlık makaleleri)
+/// yayınlayamaz. Android release build'i `--dart-define=PLAY_LITE=true` ile
+/// derlenir; DERLEME-ZAMANI sabiti olduğu için kapalı kod pakete girmez (Play
+/// "gizli/uzaktan açılan özellik" yasağına takılmamak için remote-config YOK).
+/// iOS normal build'de false.
+const bool kPlayLite = bool.fromEnvironment('PLAY_LITE');
+
 class AppConfig {
   /// API taban adresi.
   /// - Android emülatör → host makineye `10.0.2.2` ile erişir.
