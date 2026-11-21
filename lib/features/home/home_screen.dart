@@ -984,7 +984,7 @@ class _ForYouSection extends ConsumerWidget {
               const SizedBox(width: 6),
               AdInfoDot(
                 title: tr('Senin için'),
-                body: tr('Bebeğinin yaşına uygun bir uzman yazısı ve topluluktan '
+                body: tr('Bebeğinin yaşına uygun bir rehber yazısı ve topluluktan '
                     'popüler bir soru. Tümünü Keşfet\'te bulabilirsin.'),
               ),
               const Spacer(),
@@ -1024,7 +1024,7 @@ class _ForYouSection extends ConsumerWidget {
                   iconBg: AppColors.feedBg,
                   title: article.title,
                   subtitle:
-                      '${tr('Uzman Rehberi')} · ${trp('{n} dk', {'n': article.readMinutes})}',
+                      '${tr('Bakım Rehberi')} · ${trp('{n} dk', {'n': article.readMinutes})}',
                   last: question == null,
                   onTap: () =>
                       context.push('/content/article/${article.slug}'),

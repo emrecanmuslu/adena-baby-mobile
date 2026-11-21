@@ -224,7 +224,7 @@ class SettingsScreen extends ConsumerWidget {
               color: AppColors.pump,
               bg: AppColors.pumpBg,
               title: tr('Keşfet'),
-              meta: tr('Topluluk · Uzman Rehberi · Anılar'),
+              meta: tr('Topluluk · Bakım Rehberi · Anılar'),
               onTap: baby == null ? null : () => context.push('/discover'),
             ),
           AdMenuItem(

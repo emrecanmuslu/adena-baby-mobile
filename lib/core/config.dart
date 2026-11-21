@@ -1,9 +1,10 @@
-/// Play-lite: Google Play kişisel geliştirici hesabı "Medical" kategorideki
-/// özellikleri (ilaç, aşı, randevu, belirti rehberi, gebelik, sağlık makaleleri)
-/// yayınlayamaz. Android release build'i `--dart-define=PLAY_LITE=true` ile
-/// derlenir; DERLEME-ZAMANI sabiti olduğu için kapalı kod pakete girmez (Play
-/// "gizli/uzaktan açılan özellik" yasağına takılmamak için remote-config YOK).
-/// iOS normal build'de false.
+/// Mağaza "lite" özellik seti: Google Play kişisel geliştirici hesabı "Medical"
+/// kategorideki özellikleri (ilaç, aşı, randevu, belirti/ateş, gebelik, sağlık
+/// makaleleri) yayınlayamaz. 2026-11-21'den beri iOS da AYNI seti kullanır (aile
+/// üyeleri farklı platformlarda aynı özellikleri görsün). Release build'leri
+/// `dart_defines.json` + CI ile `PLAY_LITE=true` derlenir; DERLEME-ZAMANI sabiti
+/// olduğu için kapalı kod pakete girmez (remote-config YOK — Play "gizli özellik"
+/// yasağı). Testler bayraksız (false) çalışır.
 const bool kPlayLite = bool.fromEnvironment('PLAY_LITE');
 
 class AppConfig {

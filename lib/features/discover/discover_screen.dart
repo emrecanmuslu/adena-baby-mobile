@@ -110,7 +110,7 @@ class DiscoverScreen extends ConsumerWidget {
             icon: 'star',
             color: AppColors.premiumInk,
             bg: AppColors.premiumBg,
-            title: tr('Uzman Rehberi'),
+            title: tr('Bakım Rehberi'),
             meta: tr('Yaşa uygun bakım & gelişim yazıları'),
             onTap: () => context.push('/content'),
           ),

@@ -68,9 +68,6 @@ jobs:
           echo "code=$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_OUTPUT"
           NAME=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          # `ios-v*-lite` tag'i → Play-lite (Medical özellikler derlemeden çıkarılmış)
-          # TEST build'i. App Store'a GÖNDERİLMEZ, yalnız TestFlight'ta kontrol için.
-          if [[ "${GITHUB_REF}" == *-lite ]]; then echo "lite=true" >> "$GITHUB_OUTPUT"; else echo "lite=false" >> "$GITHUB_OUTPUT"; fi
 
       # Xcode projesini + Pods'u hazırla (derleme archive adımında olur).
       # dart-define'lar Generated.xcconfig'e yazılır; archive bunları kullanır.
@@ -79,7 +76,7 @@ jobs:
           flutter build ios --release --config-only --no-codesign
           --dart-define-from-file=dart_defines.json
           --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url || 'https://api.adenababy.com/api/v1' }}
-          --dart-define=PLAY_LITE=${{ steps.vc.outputs.lite }}
+          --dart-define=PLAY_LITE=true
           --build-number=${{ steps.vc.outputs.code }}
 
       - name: CocoaPods kur

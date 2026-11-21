@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/ad_service.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/adena_icons.dart';
 import '../../core/api_error.dart';
@@ -130,6 +131,20 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
             onTap: () => ref
                 .read(localAnalyticsConsentProvider.notifier)
                 .set(!analyticsOn),
+          ),
+          // AB/UK: Google UMP — reklam onayını değiştirme (yalnız gerekiyorsa).
+          ValueListenableBuilder<bool>(
+            valueListenable: AdService.instance.privacyOptionsRequired,
+            builder: (context, required, _) => !required
+                ? const SizedBox.shrink()
+                : AdMenuItem(
+                    icon: 'shield',
+                    color: AppColors.feed,
+                    bg: AppColors.feedBg,
+                    title: tr('Reklam gizlilik seçenekleri'),
+                    meta: tr('Reklam onayını görüntüle veya değiştir'),
+                    onTap: () => AdService.instance.showPrivacyOptions(),
+                  ),
           ),
           adSec(tr('Yasal')),
           AdMenuItem(

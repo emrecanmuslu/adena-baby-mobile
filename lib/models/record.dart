@@ -23,7 +23,12 @@ enum RecordType {
   /// Play-lite'ta (Android) gösterilmeyen "Medical" tipler: ilaç (tedavi
   /// yönetimi), randevu (sağlık hizmeti), belirti (bakım rehberi = klinik karar
   /// desteği). Veri silinmez/senkron sürer; yalnız UI'da hiç görünmez.
-  static const Set<RecordType> liteHidden = {medication, appointment, symptom};
+  static const Set<RecordType> liteHidden = {
+    medication,
+    appointment,
+    symptom,
+    temperature,
+  };
 
   bool get isVisible => !kPlayLite || !liteHidden.contains(this);
 

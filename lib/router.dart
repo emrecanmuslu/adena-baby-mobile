@@ -209,7 +209,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/premium',
           builder: (_, _) =>
               const TourMount(tourKey: 'premium', child: PremiumScreen())),
-      GoRoute(
+      // Anne takibi (gebelik randevusu/kilo) — mağaza lite paritesinde yok.
+      if (!kPlayLite)
+        GoRoute(
           path: '/mom',
           builder: (_, _) =>
               const TourMount(tourKey: 'mom', child: MomTrackingScreen())),
