@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/age.dart';
+import '../../core/config.dart';
 import '../../core/i18n.dart';
 import '../../core/leaps.dart';
 import '../../core/live_activity_service.dart';
@@ -67,6 +68,8 @@ class FamilyNotificationSync extends ConsumerWidget {
         // iOS Live Activity (süren sayaç — kilit ekranı + Dynamic Island).
         const _LiveActivitySync(),
         // İlaç v2: doz başına tek seferlik hatırlatmalar (tüm bebekler).
+        // Play-lite: planlayıcı "kapalı" girdiyle çalışır → hiç doz kurmaz,
+        // önceden kurulmuş ilaç bildirimlerini de iptal eder (bkz. medSchedLoader).
         const MedSchedulerSync(),
       ],
     );
@@ -287,10 +290,14 @@ class _HealthNotifSync extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final slot = baby.notifSlot;
     ref.watch(timezoneEpochProvider); // V23: saat dilimi değişince yeniden kur
-    final vaccineOn = ref.watch(notifPrefProvider(NotificationPrefs.vaccine));
+    // Play-lite: aşı + gebelik haftası bildirimleri Medical → hep kapalı
+    // (enabled:false ile çağrılınca bekleyen eski plan da iptal edilir).
+    final vaccineOn = !kPlayLite &&
+        ref.watch(notifPrefProvider(NotificationPrefs.vaccine));
     final leapOn = ref.watch(notifPrefProvider(NotificationPrefs.leap));
     final growthOn = ref.watch(notifPrefProvider(NotificationPrefs.growth));
-    final pregOn = ref.watch(notifPrefProvider(NotificationPrefs.pregnancyWeek));
+    final pregOn = !kPlayLite &&
+        ref.watch(notifPrefProvider(NotificationPrefs.pregnancyWeek));
     final milestoneOn = ref.watch(notifPrefProvider(NotificationPrefs.milestone));
     final toothOn = ref.watch(notifPrefProvider(NotificationPrefs.tooth));
     // İlaç/vitamin bildirimleri: TÜM bebekler için tek planlayıcı

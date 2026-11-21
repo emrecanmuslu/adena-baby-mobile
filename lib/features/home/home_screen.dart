@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/adena_icons.dart';
 import '../../core/age.dart';
+import '../../core/config.dart';
 import '../../core/api_error.dart';
 import '../../core/brand.dart';
 import '../../core/coach_tour.dart';
@@ -301,7 +302,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (baby.isExpecting) {
       return Scaffold(
         appBar: appBar,
-        body: TourMount(tourKey: 'expecting', child: ExpectingHome(baby: baby)),
+        // Play-lite: sade bekleme kartı → gebelik tanıtım turu yok.
+        body: kPlayLite
+            ? ExpectingHome(baby: baby)
+            : TourMount(tourKey: 'expecting', child: ExpectingHome(baby: baby)),
       );
     }
 
@@ -861,7 +865,10 @@ class _HomeTabState extends ConsumerState<_HomeTab> {
     final units = ref.watch(activeUnitsProvider);
     final HomeLayout layout = ref.watch(homeLayoutControllerProvider).asData?.value ??
         ref.watch(cachedHomeLayoutProvider);
-    if (ref.watch(medicationDayProvider(babyId))?.promote ?? false) _medHeldUp = true;
+    if (!kPlayLite &&
+        (ref.watch(medicationDayProvider(babyId))?.promote ?? false)) {
+      _medHeldUp = true;
+    }
     final medPromote = _medHeldUp;
 
     return RefreshIndicator(
@@ -906,7 +913,7 @@ class _HomeTabState extends ConsumerState<_HomeTab> {
           // kaldıysa bölüm buraya (Hızlı Giriş'in altına) çıkar; diğer
           // durumlarda aşağıda, Yaklaşan'ın altında kalır. Büyümez, yer
           // değiştirir — ama ekrandayken aşağı inmez (bkz. _medHeldUp).
-          if (medPromote) MedHomeSection(babyId: babyId),
+          if (!kPlayLite && medPromote) MedHomeSection(babyId: babyId),
           Column(
             key: CoachKeys.summary,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -917,8 +924,9 @@ class _HomeTabState extends ConsumerState<_HomeTab> {
           ),
           _DaySummarySection(babyId: babyId),
           _LeapSection(babyId: babyId),
-          _UpcomingSection(babyId: babyId),
-          if (!medPromote) MedHomeSection(babyId: babyId),
+          // Play-lite: aşı (Disease Prevention) + ilaç (Medication) Medical sayılır.
+          if (!kPlayLite) _UpcomingSection(babyId: babyId),
+          if (!kPlayLite && !medPromote) MedHomeSection(babyId: babyId),
           _MilestoneSection(babyId: babyId),
           _ForYouSection(babyId: babyId),
         ],
@@ -976,7 +984,7 @@ class _ForYouSection extends ConsumerWidget {
               const SizedBox(width: 6),
               AdInfoDot(
                 title: tr('Senin için'),
-                body: tr('Bebeğinin yaşına uygun bir uzman yazısı ve topluluktan '
+                body: tr('Bebeğinin yaşına uygun bir rehber yazısı ve topluluktan '
                     'popüler bir soru. Tümünü Keşfet\'te bulabilirsin.'),
               ),
               const Spacer(),
@@ -1016,7 +1024,7 @@ class _ForYouSection extends ConsumerWidget {
                   iconBg: AppColors.feedBg,
                   title: article.title,
                   subtitle:
-                      '${tr('Uzman Rehberi')} · ${trp('{n} dk', {'n': article.readMinutes})}',
+                      '${tr('Bakım Rehberi')} · ${trp('{n} dk', {'n': article.readMinutes})}',
                   last: question == null,
                   onTap: () =>
                       context.push('/content/article/${article.slug}'),

@@ -32,7 +32,7 @@ class HomeLayoutCache {
       final out = <RecordType>[];
       for (final e in d) {
         if (e is! String) continue;
-        for (final t in RecordType.values) {
+        for (final t in RecordType.visibleValues) {
           if (t.name == e) {
             out.add(t);
             break;

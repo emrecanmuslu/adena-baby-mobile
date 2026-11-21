@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config.dart';
 import '../../core/api_error.dart';
 import '../../core/brand.dart';
 import '../../core/i18n.dart';
@@ -173,7 +174,8 @@ class _CycleShellState extends ConsumerState<CycleShell>
                     icon: Icons.child_care_rounded,
                     label: tr('Bebek'),
                     onTap: _back)
-                : settings.lifecycleMode == CycleLifecycleMode.ttc
+                : !kPlayLite &&
+                        settings.lifecycleMode == CycleLifecycleMode.ttc
                     ? CycleNavBridge(
                         icon: Icons.pregnant_woman_rounded,
                         label: tr('Gebe kaldım'),

@@ -13,6 +13,7 @@ import '../../models/subscription.dart';
 
 import '../auth/auth_controller.dart';
 
+import '../../core/config.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/adena_icons.dart';
 import '../../core/analytics_service.dart';
@@ -63,9 +64,14 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
             tr('Eş, anneanne, bakıcı — herkes aynı bebekte, gerçek zamanlı')),
         (tr('Bulut yedekleme'),
             tr('Tüm verin ve fotoğrafların buluta otomatik, cihazlar arası güvende')),
+        // Play-lite: PDF sağlık raporu yok; aşı/randevu hatırlatıcısı yok.
+        if (!kPlayLite)
         (tr('Doktora hazır PDF rapor'),
             tr('Büyüme, WHO persentil ve beslenme/uyku özeti tek dokunuşta')),
-        (tr('Sınırsız hatırlatıcı'), tr('Aşı, randevu, beslenme — hiçbirini kaçırma')),
+        (tr('Sınırsız hatırlatıcı'),
+            kPlayLite
+                ? tr('Tek tek aç/kapa · saat ve tekrar ayarı')
+                : tr('Aşı, randevu, beslenme — hiçbirini kaçırma')),
       ];
 
   Package? _packageFor(String plan) {

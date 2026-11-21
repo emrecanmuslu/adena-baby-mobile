@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config.dart';
 import '../../core/adena_icons.dart';
 import '../../core/brand.dart';
 import '../../core/glass.dart';
@@ -129,6 +130,8 @@ class _WelcomeChoiceScreenState extends ConsumerState<WelcomeChoiceScreen>
     final goals = [
       (OnbBranch.baby, 'feed', tr('Bebeğim doğdu'),
           tr('Beslenme, uyku, gelişim — takibe hemen başla')),
+      // Play-lite: gebelik takibi (Reproductive Health, Medical) Android'de yok.
+      if (!kPlayLite)
       (OnbBranch.preg, 'pregnant', tr('Hamileyim'),
           tr('Hafta hafta gebelik takibi ve bekleme odası')),
       (OnbBranch.cycle, 'drop', tr('Âdet takibi'), tr('Döngünü ve âdetini izle')),

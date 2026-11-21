@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../data/subscription_repository.dart';
+import 'ad_service.dart';
 import 'config.dart';
 
 /// İçerik/liste ekranlarının altına konan AdMob banner'ı.
@@ -42,6 +43,8 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     super.initState();
     // Premium → banner hiç yüklenmez.
     if (ref.read(isPremiumProvider)) return;
+    // UMP onayı yoksa (AB/UK) ya da SDK henüz başlamadıysa reklam isteme.
+    if (!AdService.instance.canRequestAds) return;
     final id = _unitId;
     if (id.isEmpty) return;
     final ad = BannerAd(

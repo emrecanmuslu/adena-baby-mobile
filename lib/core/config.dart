@@ -1,3 +1,12 @@
+/// Mağaza "lite" özellik seti: Google Play kişisel geliştirici hesabı "Medical"
+/// kategorideki özellikleri (ilaç, aşı, randevu, belirti/ateş, gebelik, sağlık
+/// makaleleri) yayınlayamaz. 2026-11-21'den beri iOS da AYNI seti kullanır (aile
+/// üyeleri farklı platformlarda aynı özellikleri görsün). Release build'leri
+/// `dart_defines.json` + CI ile `PLAY_LITE=true` derlenir; DERLEME-ZAMANI sabiti
+/// olduğu için kapalı kod pakete girmez (remote-config YOK — Play "gizli özellik"
+/// yasağı). Testler bayraksız (false) çalışır.
+const bool kPlayLite = bool.fromEnvironment('PLAY_LITE');
+
 class AppConfig {
   /// API taban adresi.
   /// - Android emülatör → host makineye `10.0.2.2` ile erişir.

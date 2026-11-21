@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
+import '../core/config.dart';
 import '../core/medication/med_scheduler.dart';
 import '../core/providers.dart';
 import '../models/record.dart';
@@ -20,10 +21,20 @@ class RecordRepository {
 
   // ---- Yerel okuma (reaktif) ----
 
+  /// Play-lite: gizli tipler (ilaç/randevu/belirti) hiçbir listeye düşmesin —
+  /// aile üyesinin iOS'tan eklediği kayıtlar dahil. Veri DB'de kalır/senkron sürer.
+  static final List<String> _liteHiddenNames =
+      [for (final t in RecordType.liteHidden) t.name];
+
+  Expression<bool> _base($RecordsTable r, String babyId) {
+    final e = r.baby.equals(babyId) & r.isDeleted.equals(false);
+    return kPlayLite ? e & r.type.isNotIn(_liteHiddenNames) : e;
+  }
+
   /// Bir bebeğin silinmemiş kayıtları, en yeni önce (tümü) — grafikler için.
   Stream<List<Record>> watch(String babyId) {
     final q = _db.select(_db.records)
-      ..where((r) => r.baby.equals(babyId) & r.isDeleted.equals(false))
+      ..where((r) => _base(r, babyId))
       ..orderBy([(r) => OrderingTerm.desc(r.ts)]);
     return q.watch().map((rows) => rows.map(_toModel).toList());
   }
@@ -31,7 +42,7 @@ class RecordRepository {
   /// Son N kayıt (ana sayfa "son kayıtlar" — tümünü çekmez).
   Stream<List<Record>> watchRecent(String babyId, {int limit = 15}) {
     final q = _db.select(_db.records)
-      ..where((r) => r.baby.equals(babyId) & r.isDeleted.equals(false))
+      ..where((r) => _base(r, babyId))
       ..orderBy([(r) => OrderingTerm.desc(r.ts)])
       ..limit(limit);
     return q.watch().map((rows) => rows.map(_toModel).toList());
@@ -44,6 +55,7 @@ class RecordRepository {
     final q = _db.customSelect(
       'SELECT r.* FROM records r '
       'WHERE r.baby = ?1 AND r.is_deleted = 0 '
+      '${kPlayLite ? "AND r.type NOT IN (${_liteHiddenNames.map((n) => "'$n'").join(',')}) " : ''}'
       'AND r.ts = (SELECT MAX(r2.ts) FROM records r2 '
       '  WHERE r2.baby = ?1 AND r2.is_deleted = 0 AND r2.type = r.type) '
       'GROUP BY r.type',
@@ -65,7 +77,7 @@ class RecordRepository {
       {required int limit, RecordType? type}) {
     final q = _db.select(_db.records)
       ..where((r) {
-        var e = r.baby.equals(babyId) & r.isDeleted.equals(false);
+        var e = _base(r, babyId);
         if (type != null) e = e & r.type.equals(type.name);
         return e;
       })
@@ -78,8 +90,7 @@ class RecordRepository {
   Stream<List<Record>> watchSince(String babyId, DateTime since) {
     final q = _db.select(_db.records)
       ..where((r) =>
-          r.baby.equals(babyId) &
-          r.isDeleted.equals(false) &
+          _base(r, babyId) &
           r.ts.isBiggerOrEqualValue(since.toUtc()))
       ..orderBy([(r) => OrderingTerm.desc(r.ts)]);
     return q.watch().map((rows) => rows.map(_toModel).toList());
@@ -91,8 +102,7 @@ class RecordRepository {
     final end = start.add(const Duration(days: 1));
     final q = _db.select(_db.records)
       ..where((r) =>
-          r.baby.equals(babyId) &
-          r.isDeleted.equals(false) &
+          _base(r, babyId) &
           r.ts.isBiggerOrEqualValue(start.toUtc()) &
           r.ts.isSmallerThanValue(end.toUtc()))
       ..orderBy([(r) => OrderingTerm.desc(r.ts)]);

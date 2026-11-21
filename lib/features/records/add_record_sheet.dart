@@ -38,7 +38,7 @@ Future<void> showAddRecordMenu(
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.05,
-                children: RecordType.values.map((type) {
+                children: RecordType.visibleValues.map((type) {
                   // İlaç hücresi doğrudan forma değil, İlaç & Vitamin sayfasına
                   // gider: bugünün dozları + plan dışı kayıt + planları yönet.
                   if (type == RecordType.medication) {

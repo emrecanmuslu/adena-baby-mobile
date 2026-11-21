@@ -447,7 +447,7 @@ class _Empty extends StatelessWidget {
               Text(
                   searching
                       ? tr('Farklı bir kelimeyle aramayı dene.')
-                      : tr('İlk soruyu sen sor — deneyimli ebeveynler ve uzmanlar '
+                      : tr('İlk soruyu sen sor — deneyimli ebeveynler '
                           'cevaplamak için burada.'),
                   textAlign: TextAlign.center,
                   style:

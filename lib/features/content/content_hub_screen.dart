@@ -13,7 +13,7 @@ import '../babies/baby_controller.dart';
 import 'article_list_screen.dart';
 import 'content_ui.dart';
 
-/// Uzman Rehberi hub'ı: bebeğin yaşına uygun öneriler + kategori şeritleri.
+/// Bakım Rehberi hub'ı: bebeğin yaşına uygun öneriler + kategori şeritleri.
 /// Admin-yönetimli makaleler (salt okunur). Sağlık Hub ve Ana sayfadan köprü.
 class ContentHubScreen extends ConsumerWidget {
   const ContentHubScreen({super.key});
@@ -29,11 +29,11 @@ class ContentHubScreen extends ConsumerWidget {
         elevation: 0,
         title: Row(
           children: [
-            Text(tr('Uzman Rehberi')),
+            Text(tr('Bakım Rehberi')),
             const SizedBox(width: 8),
             AdInfoDot(
-              title: tr('Uzman Rehberi'),
-              body: tr('Uzman onaylı bakım ve gelişim rehberleri. Bebeğinin '
+              title: tr('Bakım Rehberi'),
+              body: tr('Bakım ve gelişim rehberleri. Bebeğinin '
                   'yaşına uygun öneriler en üstte. İçerikler genel bilgilendirme '
                   'amaçlıdır; tıbbi tanı yerine geçmez.'),
               size: 16,
@@ -275,7 +275,7 @@ class _Empty extends StatelessWidget {
           Text(tr('Henüz içerik yok'),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(tr('Uzman rehberleri yakında burada olacak.'),
+          Text(tr('Rehberler yakında burada olacak.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
         ],

@@ -7,6 +7,7 @@ import '../../core/ad_service.dart';
 import '../../core/review_service.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/api_error.dart';
+import '../../core/config.dart';
 import '../../core/dates.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
@@ -194,7 +195,7 @@ class _CycleEntrySheetState extends ConsumerState<_CycleEntrySheet> {
       final flags = _symptoms.where(redFlagSymptoms.contains).toList();
       Navigator.pop(context);
       showAdToast(context, tr('Kaydedildi'));
-      if (flags.isNotEmpty) {
+      if (flags.isNotEmpty && !kPlayLite) {
         showCycleRedFlag(context, flags); // sağlık uyarısı üstüne reklam koyma
       } else {
         // Tamamlanan adet kaydı → interstitial sayılır (frekans/grace/premium
@@ -471,16 +472,20 @@ class _CycleEntrySheetState extends ConsumerState<_CycleEntrySheet> {
             for (final s in cycleSymptoms) chip(s.$1, tr(s.$2)),
           ],
         ),
-        const SizedBox(height: 18),
-        // C6: bilgi butonu kırmızı bayrak kademelerini açıklar.
-        _label(tr('Dikkat belirtileri'), info: CycleInfo.redFlags),
-        Wrap(
-          spacing: 7,
-          runSpacing: 8,
-          children: [
-            for (final k in cycleRedFlagKeys) chip(k, redFlagLabel(k), danger: true),
-          ],
-        ),
+        // Mağaza lite paritesi: acil/hekim yönlendirmeli kırmızı bayrak grubu
+        // (klinik karar desteği sayılır) gösterilmez.
+        if (!kPlayLite) ...[
+          const SizedBox(height: 18),
+          // C6: bilgi butonu kırmızı bayrak kademelerini açıklar.
+          _label(tr('Dikkat belirtileri'), info: CycleInfo.redFlags),
+          Wrap(
+            spacing: 7,
+            runSpacing: 8,
+            children: [
+              for (final k in cycleRedFlagKeys) chip(k, redFlagLabel(k), danger: true),
+            ],
+          ),
+        ],
       ],
     );
   }

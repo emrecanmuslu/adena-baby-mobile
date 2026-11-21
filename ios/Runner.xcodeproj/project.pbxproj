@@ -13,6 +13,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		87BFBCDBB92D78BC34E7D65A /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6DE8FDFE184D99304AFAD866 /* Pods_Runner.framework */; };
+		AD0B1A5E0000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AD0B1A5E0000000000000001 /* PrivacyInfo.xcprivacy */; };
 		8BDB6B832FE2A0F7008EC428 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8BDB6B822FE2A0F7008EC428 /* GoogleService-Info.plist */; };
 		B1F0A1E500000000000000E3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1F0A1E500000000000000E0 /* InfoPlist.strings */; };
 		AABBCCDD0000000000000002 /* BabyTimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDD0000000000000001 /* BabyTimerActivityAttributes.swift */; };
@@ -90,6 +91,7 @@
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		AD0B1A5E0000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8BDB6B822FE2A0F7008EC428 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		AABBCCDD0000000000000001 /* BabyTimerActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BabyTimerActivityAttributes.swift; sourceTree = "<group>"; };
 		AABBCCDD0000000000000004 /* LiveActivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityBridge.swift; sourceTree = "<group>"; };
@@ -215,6 +217,7 @@
 				2425FDA864DF1915FF94EA5F /* Pods */,
 				F05F1BECD82BF21DD01A9F08 /* Frameworks */,
 				8BDB6B822FE2A0F7008EC428 /* GoogleService-Info.plist */,
+				AD0B1A5E0000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			sourceTree = "<group>";
 		};
@@ -434,6 +437,7 @@
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				8BDB6B832FE2A0F7008EC428 /* GoogleService-Info.plist in Resources */,
+				AD0B1A5E0000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				B1F0A1E500000000000000E3 /* InfoPlist.strings in Resources */,

@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Completer, unawaited;
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -95,9 +95,76 @@ class AdService {
       final (dayCount, _) = await LocalPrefs.migrateString(prefs, _kDayCount);
       _todayCount = int.tryParse(dayCount ?? '') ?? 0;
     } catch (_) {}
+    // AB/UK onayı (Google UMP — sertifikalı CMP). Önceki oturumdan onay varsa
+    // SDK hemen başlar; form gerekiyorsa (yalnız AB/UK/İsviçre) gösterilir.
+    // Onay bilgisi alınamazsa (ağ yok vb.) önceki duruma göre devam edilir.
+    try {
+      if (await ConsentInformation.instance.canRequestAds()) {
+        await _startSdk();
+      }
+    } catch (_) {}
+    await _gatherConsent();
+    try {
+      if (await ConsentInformation.instance.canRequestAds()) await _startSdk();
+      privacyOptionsRequired.value =
+          await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
+              PrivacyOptionsRequirementStatus.required;
+    } catch (_) {}
+  }
+
+  bool _sdkStarted = false;
+
+  /// Reklam isteği yapılabilir mi (UMP onayı alındı ya da gerekmiyor). SDK
+  /// başlamadan hiçbir reklam yüklenmez.
+  bool get canRequestAds => _sdkStarted;
+
+  /// Ayarlar → Veri & Gizlilik'te "Reklam gizlilik seçenekleri" satırı yalnız
+  /// UMP gerektirdiğinde (AB/UK) görünür.
+  final ValueNotifier<bool> privacyOptionsRequired = ValueNotifier(false);
+
+  Future<void> _startSdk() async {
+    if (_sdkStarted) return;
     try {
       await MobileAds.instance.initialize();
+      _sdkStarted = true;
       _preload();
+    } catch (_) {}
+  }
+
+  Future<void> _gatherConsent() {
+    final done = Completer<void>();
+    void finish([_]) {
+      if (!done.isCompleted) done.complete();
+    }
+
+    try {
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () async {
+          try {
+            await ConsentForm.loadAndShowConsentFormIfRequired(finish);
+          } catch (_) {
+            finish();
+          }
+        },
+        finish,
+      );
+    } catch (_) {
+      finish();
+    }
+    // Form/ağ takılırsa açılışı bekletme.
+    return done.future.timeout(const Duration(seconds: 30), onTimeout: () {});
+  }
+
+  /// Kullanıcı reklam onayını değiştirmek isterse (AB/UK).
+  Future<void> showPrivacyOptions() async {
+    final done = Completer<void>();
+    try {
+      await ConsentForm.showPrivacyOptionsForm((_) {
+        if (!done.isCompleted) done.complete();
+      });
+      await done.future;
+      if (await ConsentInformation.instance.canRequestAds()) await _startSdk();
     } catch (_) {}
   }
 
@@ -160,7 +227,7 @@ class AdService {
 
   /// Bir sonraki gösterim için interstitial'ı ön-yükle (idempotent).
   void _preload() {
-    if (!_adsAvailable || _loading || _ad != null) return;
+    if (!_adsAvailable || !_sdkStarted || _loading || _ad != null) return;
     _loading = true;
     InterstitialAd.load(
       adUnitId: _unitId,
@@ -262,7 +329,7 @@ class AdService {
   }
 
   void _loadAppOpen() {
-    if (_appOpenUnitId.isEmpty || _appOpenAd != null) return;
+    if (_appOpenUnitId.isEmpty || !_sdkStarted || _appOpenAd != null) return;
     AppOpenAd.load(
       adUnitId: _appOpenUnitId,
       request: const AdRequest(),

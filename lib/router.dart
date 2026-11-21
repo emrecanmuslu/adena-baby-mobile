@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/ad_service.dart';
+import 'core/config.dart';
 import 'core/i18n.dart';
 import 'core/tour.dart';
 import 'data/local_session.dart';
@@ -140,7 +141,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding/baby/:status',
         builder: (_, s) => BabyProfileScreen(
-            status: s.pathParameters['status'] == 'expecting'
+            status: !kPlayLite && s.pathParameters['status'] == 'expecting'
                 ? BabyStatus.expecting
                 : BabyStatus.born),
       ),
@@ -175,6 +176,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/baby-edit',
           builder: (_, _) =>
               const TourMount(tourKey: 'babyedit', child: BabyEditScreen())),
+      // Play-lite: Medical özellikler (aşı, ilaç) Android build'inden çıkarılır.
+      if (!kPlayLite)
       GoRoute(
           path: '/vaccines',
           builder: (_, _) =>
@@ -183,9 +186,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/reminders',
           builder: (_, _) =>
               const TourMount(tourKey: 'reminders', child: RemindersScreen())),
+      if (!kPlayLite)
       GoRoute(
           path: '/medications', builder: (_, _) => const MedicationsScreen()),
       // İlaç v2 (K11): plan başına doz geçmişi (7/30 gün).
+      if (!kPlayLite)
       GoRoute(
           path: '/medications/history/:babyId/:planId',
           builder: (_, s) => MedicationHistoryScreen(
@@ -204,7 +209,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/premium',
           builder: (_, _) =>
               const TourMount(tourKey: 'premium', child: PremiumScreen())),
-      GoRoute(
+      // Anne takibi (gebelik randevusu/kilo) — mağaza lite paritesinde yok.
+      if (!kPlayLite)
+        GoRoute(
           path: '/mom',
           builder: (_, _) =>
               const TourMount(tourKey: 'mom', child: MomTrackingScreen())),
