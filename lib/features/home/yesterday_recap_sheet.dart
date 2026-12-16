@@ -8,7 +8,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/adena_icons.dart';
 import '../../core/dates.dart';
@@ -52,7 +52,7 @@ Future<RecapBundle?> loadYesterdayRecap(WidgetRef ref, Baby baby) async {
       await repo.watchSince(baby.id, day.subtract(const Duration(days: 8))).first;
   final foods = await repo.solidFoodNamesBefore(baby.id, day);
   // Play-lite: ilaç modülü yok → özet ilaç dozlarını hiç hesaplamaz.
-  final plans = kPlayLite
+  final plans = liteActive
       ? const <MedicationPlan>[]
       : await ref.read(medicationPlansProvider(baby.id).future);
   final me = ref.read(authControllerProvider).asData?.value;

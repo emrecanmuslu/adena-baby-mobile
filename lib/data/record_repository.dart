@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
-import '../core/config.dart';
+import '../core/feature_flags.dart';
 import '../core/medication/med_scheduler.dart';
 import '../core/providers.dart';
 import '../models/record.dart';
@@ -28,7 +28,7 @@ class RecordRepository {
 
   Expression<bool> _base($RecordsTable r, String babyId) {
     final e = r.baby.equals(babyId) & r.isDeleted.equals(false);
-    return kPlayLite ? e & r.type.isNotIn(_liteHiddenNames) : e;
+    return liteActive ? e & r.type.isNotIn(_liteHiddenNames) : e;
   }
 
   /// Bir bebeğin silinmemiş kayıtları, en yeni önce (tümü) — grafikler için.
@@ -55,7 +55,7 @@ class RecordRepository {
     final q = _db.customSelect(
       'SELECT r.* FROM records r '
       'WHERE r.baby = ?1 AND r.is_deleted = 0 '
-      '${kPlayLite ? "AND r.type NOT IN (${_liteHiddenNames.map((n) => "'$n'").join(',')}) " : ''}'
+      '${liteActive ? "AND r.type NOT IN (${_liteHiddenNames.map((n) => "'$n'").join(',')}) " : ''}'
       'AND r.ts = (SELECT MAX(r2.ts) FROM records r2 '
       '  WHERE r2.baby = ?1 AND r2.is_deleted = 0 AND r2.type = r.type) '
       'GROUP BY r.type',

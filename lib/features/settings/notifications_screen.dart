@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/ad_widgets.dart';
 import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/exact_alarm_prompt.dart';
 import '../../core/adena_icons.dart';
 import '../../core/i18n.dart';
@@ -94,7 +95,7 @@ class NotificationsScreen extends ConsumerWidget {
             adSec(trp('{baby} · sağlık hatırlatıcıları', {'baby': baby.name}),
                 info: tr('Zamanlama bebeğinin verisine göre otomatik hesaplanır '
                     '(sen bir şey ayarlamazsın) — burada yalnız açıp kapatırsın.')),
-            if (!kPlayLite)
+            if (!kPlayLite) // aşı: Android'de yalnız WebView (yerel bildirim yok)
             _SwitchTile(
               icon: 'syringe',
               color: AppColors.med,
@@ -143,7 +144,7 @@ class NotificationsScreen extends ConsumerWidget {
             // M4/KB-4: kesin alarm izni durumu (yalnız Android; iOS'ta boş).
             ExactAlarmTile(onGranted: () => resyncAfterExactAlarmGranted(ref)),
             // Play-lite: ilaç modülü Android'de yok → ayarları da yok.
-            if (!kPlayLite)
+            if (!liteActive)
             AdMenuItem(
               icon: 'med',
               color: AppColors.med,
@@ -158,7 +159,7 @@ class NotificationsScreen extends ConsumerWidget {
               ),
             ),
             // İlaç v2 (K4): işaretlenmeyen doz için 30 dk sonra tek ek hatırlatma.
-            if (!kPlayLite && (prefs[NotificationPrefs.medication] ?? true))
+            if (!liteActive && (prefs[NotificationPrefs.medication] ?? true))
               _SwitchTile(
                 icon: 'clock',
                 color: AppColors.med,
@@ -171,7 +172,7 @@ class NotificationsScreen extends ConsumerWidget {
           ],
 
           // ——— Gebelik (bekleme modu) ———
-          if (!kPlayLite && baby != null && baby.isExpecting) ...[
+          if (!liteActive && baby != null && baby.isExpecting) ...[
             adSec(tr('Gebelik')),
             _SwitchTile(
               icon: 'calendar',
@@ -197,7 +198,7 @@ class NotificationsScreen extends ConsumerWidget {
                 ref.read(activityNotifEnabledProvider.notifier).set(v),
           ),
           // İlaç v2 (S2): aile etkinliğinden AYRI — ilaç güvenlik ağı kapanmasın.
-          if (!kPlayLite)
+          if (!liteActive)
           _SwitchTile(
             icon: 'med',
             color: AppColors.med,
@@ -266,7 +267,7 @@ class NotificationsScreen extends ConsumerWidget {
             icon: 'calendar',
             color: AppColors.med,
             bg: AppColors.medBg,
-            title: kPlayLite
+            title: liteActive
                 ? tr('Hatırlatıcılar')
                 : tr('Özel & randevu hatırlatıcıları'),
             meta: tr('Tek tek aç/kapa · saat ve tekrar ayarı'),

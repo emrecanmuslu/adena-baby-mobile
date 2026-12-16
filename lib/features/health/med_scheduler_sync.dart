@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/medication/med_scheduler.dart';
 import '../../core/notification_service.dart';
 import '../../data/health_repository.dart';
@@ -27,7 +27,7 @@ MedSchedLoader medSchedLoader({
     () async {
       // Play-lite: ilaç modülü yok → boş + kapalı girdi; planlayıcı tüm
       // bekleyen ilaç bildirimlerini iptal eder.
-      if (kPlayLite) return const MedSchedInput(babies: [], enabled: false);
+      if (liteActive) return const MedSchedInput(babies: [], enabled: false);
       final now = DateTime.now();
       final since = DateTime(now.year, now.month, now.day - 2);
       final out = <MedSchedBaby>[];

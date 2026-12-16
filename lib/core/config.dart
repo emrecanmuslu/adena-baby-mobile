@@ -1,10 +1,12 @@
-/// Mağaza "lite" özellik seti: Google Play kişisel geliştirici hesabı "Medical"
-/// kategorideki özellikleri (ilaç, aşı, randevu, belirti/ateş, gebelik, sağlık
-/// makaleleri) yayınlayamaz. 2026-11-21'den beri iOS da AYNI seti kullanır (aile
-/// üyeleri farklı platformlarda aynı özellikleri görsün). Release build'leri
-/// `dart_defines.json` + CI ile `PLAY_LITE=true` derlenir; DERLEME-ZAMANI sabiti
-/// olduğu için kapalı kod pakete girmez (remote-config YOK — Play "gizli özellik"
-/// yasağı). Testler bayraksız (false) çalışır.
+/// Android Google Play derlemesi mi? Yalnız android.yml (ve yerel Android
+/// release build'leri) `--dart-define=PLAY_LITE=true` verir; iOS hep false → iOS
+/// tam özellikli (2026-12-16 kararı).
+///
+/// Android'de sağlık özellikleri sunucu ayarına bağlıdır → bkz. `liteActive`
+/// (feature_flags.dart). Bu derleme sabitini DOĞRUDAN kullananlar Android'de
+/// KALICI olarak yoktur (pakete girmez): belirti bakım rehberi, "112'yi ara"
+/// uyarıları ve aşı takviminin yerel ekranları (Android'de aşı = WebView).
+/// Testler bayraksız (false) çalışır.
 const bool kPlayLite = bool.fromEnvironment('PLAY_LITE');
 
 class AppConfig {

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/tour_cache.dart';
 import 'coach_tour.dart';
-import 'config.dart';
+import 'feature_flags.dart';
 import 'i18n.dart';
 import 'modal_gate.dart';
 
@@ -41,7 +41,7 @@ List<CoachStep>? tourFor(String key) => switch (key) {
               tr('Beslenme, bez ya da uyku: karta dokun, saati ayarla, kaydet.'),
               [CoachKeys.quick]),
           // Play-lite: metin ilaçtan bahsediyor → adım Android'de yok.
-          if (!kPlayLite)
+          if (!liteActive)
           CoachStep(tr('Tüm kayıtlar burada'),
               tr('Ölçüm, ateş, ilaç, anı… Ortadaki + ile her türü ekleyebilirsin.'),
               [CoachKeys.plus]),

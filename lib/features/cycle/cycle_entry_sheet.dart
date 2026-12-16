@@ -8,6 +8,7 @@ import '../../core/review_service.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/api_error.dart';
 import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/dates.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
@@ -472,12 +473,13 @@ class _CycleEntrySheetState extends ConsumerState<_CycleEntrySheet> {
             for (final s in cycleSymptoms) chip(s.$1, tr(s.$2)),
           ],
         ),
-        // Mağaza lite paritesi: acil/hekim yönlendirmeli kırmızı bayrak grubu
-        // (klinik karar desteği sayılır) gösterilmez.
-        if (!kPlayLite) ...[
+        // Kırmızı bayrak çipleri sunucu ayarına bağlı (Android lite'ta gizli);
+        // "112'yi ara" penceresi ve 112 içeren bilgi metni Android'de KALICI yok.
+        if (!liteActive) ...[
           const SizedBox(height: 18),
           // C6: bilgi butonu kırmızı bayrak kademelerini açıklar.
-          _label(tr('Dikkat belirtileri'), info: CycleInfo.redFlags),
+          _label(tr('Dikkat belirtileri'),
+              info: kPlayLite ? null : CycleInfo.redFlags),
           Wrap(
             spacing: 7,
             runSpacing: 8,

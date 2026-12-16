@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/ad_widgets.dart';
-import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/i18n.dart';
 import '../../core/premium_gate.dart';
 import '../../core/theme.dart';
@@ -36,7 +36,7 @@ class DiscoverScreen extends ConsumerWidget {
           if (!expecting) ...[
             adSec(tr('Bebeğin sağlığı')),
             // Play-lite: aşı takibi "Disease Prevention" (Medical) → Android'de yok.
-            if (!kPlayLite)
+            if (!liteActive)
             AdMenuItem(
               icon: 'syringe',
               color: AppColors.med,
@@ -74,7 +74,7 @@ class DiscoverScreen extends ConsumerWidget {
               color: AppColors.coralDd,
               bg: AppColors.feedBg,
               title: tr('Hatırlatıcılar'),
-              meta: kPlayLite ? null : tr('Vitamin · beslenme · aşı · dürtükleme'),
+              meta: liteActive ? null : tr('Vitamin · beslenme · aşı · dürtükleme'),
               onTap: () => context.push('/reminders'),
             ),
           ],

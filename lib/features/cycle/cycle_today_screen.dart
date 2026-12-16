@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/age.dart';
 import '../../core/api_error.dart';
@@ -143,8 +144,8 @@ class _Today extends ConsumerWidget {
     // Play-lite: gebelik/kayıp ekranları yok — bu modlardaki (ör. iOS'ta
     // ayarlanmış) kullanıcı düz döngü görünümünü görür.
     final children = switch (lc) {
-      CycleLifecycleMode.loss when !kPlayLite => _loss(context, ref),
-      CycleLifecycleMode.pregnant when !kPlayLite => _pregnant(context, ref),
+      CycleLifecycleMode.loss when !liteActive => _loss(context, ref),
+      CycleLifecycleMode.pregnant when !liteActive => _pregnant(context, ref),
       _ => switch (status.mode) {
           CycleMode.lochia => _lochia(context, ref),
           CycleMode.waiting => _waiting(context, ref),
@@ -556,8 +557,8 @@ class _Today extends ConsumerWidget {
           body: tr('Ovülasyon testleri (LH) ve servikal mukus takibi tahmini '
               'güçlendirebilir.')),
       // Play-lite: takviye/doz önerisi (folik asit) tıbbi tavsiye sayılabilir.
-      if (!kPlayLite) gap(),
-      if (!kPlayLite)
+      if (!liteActive) gap(),
+      if (!liteActive)
       cycNote(context,
           icon: Icons.medication_outlined,
           body: tr('Gebelik planlıyorsan genellikle günde 400 mikrogram folik asit '
@@ -818,7 +819,7 @@ class _Today extends ConsumerWidget {
           infoTitle: tr('Loşia ve âdet farkı'),
           info: CycleInfo.lochiaVsPeriod),
       // A4: lohusalıkta acil/aynı gün belirtileri her zaman erişilebilir
-      // (mağaza lite paritesinde gizli — klinik yönlendirme).
+      // Android'de KALICI yok (112 yönlendirmesi içerir).
       if (!kPlayLite) ...[
         const SizedBox(height: 12),
         cycNote(context,
