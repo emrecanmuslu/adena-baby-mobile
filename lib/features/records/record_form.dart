@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/adena_icons.dart';
 import '../../core/dates.dart';
 import '../../core/i18n.dart';
@@ -595,7 +595,7 @@ class _RecordFormSheetState extends ConsumerState<_RecordFormSheet> {
           ),
           // Play-lite: "normal aralık / 38 °C üzeri" yorumu klinik yönlendirme
           // sayılabilir → yalnız düz ölçüm.
-          if (!kPlayLite)
+          if (!liteActive)
           _infoNote(_unit == 'F'
               ? tr('37 °C ≈ 98.6 °F normal. 100.4 °F (38 °C) üzeri için hatırlatıcı kurabilirsin.')
               : tr('36.5–37.5 °C normal aralık. 38 °C üzeri için hatırlatıcı kurabilirsin.')),

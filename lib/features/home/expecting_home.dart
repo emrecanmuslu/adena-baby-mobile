@@ -7,6 +7,7 @@ import '../../core/adena_icons.dart';
 import '../../core/age.dart';
 import '../../core/coach_tour.dart';
 import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/dates.dart';
 import '../../core/i18n.dart';
 import '../../core/ring.dart';
@@ -30,7 +31,7 @@ class ExpectingHome extends ConsumerWidget {
     // Play-lite: gebelik takibi (hafta sayacı, fetal gelişim, anne takibi)
     // Android'de yok. Bekleyen bebek (ör. iOS'taki aile üyesinden senkron)
     // sade bir kartla görünür; yalnız "doğdu" geçişi açık.
-    if (kPlayLite) return _LiteWaiting(baby: baby);
+    if (liteActive) return _LiteWaiting(baby: baby);
     final due = baby.dueDate;
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);

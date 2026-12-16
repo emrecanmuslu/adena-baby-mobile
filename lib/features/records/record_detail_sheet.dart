@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ad_widgets.dart';
+import '../../core/config.dart';
 import '../../core/dates.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
@@ -231,7 +232,8 @@ class _RecordDetailSheet extends ConsumerWidget {
         row(tr('Şiddet'), SymptomSeverity.fromString(d['severity'] as String?).label);
         note(tr('Not'), d['note'] as String?);
         final s = symptomByKey(key);
-        if (s != null) out.add(_SymptomGuide(symptom: s));
+        // Bakım/"ne zaman doktora" rehberi Android'de KALICI yok.
+        if (s != null && !kPlayLite) out.add(_SymptomGuide(symptom: s));
     }
     return out;
   }

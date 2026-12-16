@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/ad_service.dart';
 import 'core/config.dart';
+import 'core/feature_flags.dart';
 import 'core/i18n.dart';
 import 'core/tour.dart';
 import 'data/local_session.dart';
@@ -32,6 +33,7 @@ import 'features/health/medication_history_screen.dart';
 import 'features/health/medications_screen.dart';
 import 'features/health/reminders_screen.dart';
 import 'features/health/vaccines_screen.dart';
+import 'features/health/vaccines_web_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/home/mom_tracking_screen.dart';
 import 'features/development/leap_detail_screen.dart';
@@ -141,7 +143,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding/baby/:status',
         builder: (_, s) => BabyProfileScreen(
-            status: !kPlayLite && s.pathParameters['status'] == 'expecting'
+            status: !liteActive && s.pathParameters['status'] == 'expecting'
                 ? BabyStatus.expecting
                 : BabyStatus.born),
       ),
@@ -176,21 +178,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/baby-edit',
           builder: (_, _) =>
               const TourMount(tourKey: 'babyedit', child: BabyEditScreen())),
-      // Play-lite: Medical özellikler (aşı, ilaç) Android build'inden çıkarılır.
-      if (!kPlayLite)
+      // Sağlık özellikleri: Android'de sunucu ayarına bağlı (liteActive).
+      // Aşı takvimi Android'de yalnız WebView (yerel ekran pakete girmez).
+      if (!liteActive)
       GoRoute(
           path: '/vaccines',
-          builder: (_, _) =>
-              const TourMount(tourKey: 'vaccines', child: VaccinesScreen())),
+          builder: (_, _) => kPlayLite
+              ? const VaccinesWebScreen()
+              : const TourMount(tourKey: 'vaccines', child: VaccinesScreen())),
       GoRoute(
           path: '/reminders',
           builder: (_, _) =>
               const TourMount(tourKey: 'reminders', child: RemindersScreen())),
-      if (!kPlayLite)
+      if (!liteActive)
       GoRoute(
           path: '/medications', builder: (_, _) => const MedicationsScreen()),
       // İlaç v2 (K11): plan başına doz geçmişi (7/30 gün).
-      if (!kPlayLite)
+      if (!liteActive)
       GoRoute(
           path: '/medications/history/:babyId/:planId',
           builder: (_, s) => MedicationHistoryScreen(
@@ -210,7 +214,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (_, _) =>
               const TourMount(tourKey: 'premium', child: PremiumScreen())),
       // Anne takibi (gebelik randevusu/kilo) — mağaza lite paritesinde yok.
-      if (!kPlayLite)
+      if (!liteActive)
         GoRoute(
           path: '/mom',
           builder: (_, _) =>

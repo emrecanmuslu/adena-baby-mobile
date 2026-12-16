@@ -13,6 +13,7 @@ import '../data/slot_registry.dart';
 import '../models/record.dart';
 import 'api_client.dart';
 import 'config.dart';
+import 'feature_flags.dart';
 import 'i18n_warm.dart';
 import 'background_sync.dart';
 import 'medication/med_scheduler.dart';
@@ -196,9 +197,11 @@ Future<void> handlePushMessage(RemoteMessage message) async {
   // her zaman yerel basılır.
   if (Platform.isIOS && message.notification != null) return;
 
-  // Play-lite: Medical kayıt bildirimleri (ilaç dozu / ilaç-randevu-belirti
-  // kaydı) gösterilmez. `rtype` backend'e eklenince devreye girer (yoksa geçer).
+  // Android lite: sağlık kayıt bildirimleri (ilaç dozu / ilaç-randevu-belirti-
+  // ateş kaydı) gösterilmez. Arka plan isolate'inde de çalışsın diye ayar
+  // kayıtlı değerden okunur (sunucu ayarı `android_full_features`).
   if (kPlayLite &&
+      !(await FeatureFlags.storedAndroidFull()) &&
       (type == 'med_dose' ||
           RecordType.liteHidden.any((t) => t.name == data['rtype']))) {
     return;

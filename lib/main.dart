@@ -25,6 +25,7 @@ import 'core/providers.dart';
 import 'core/push_service.dart';
 import 'core/restart_widget.dart';
 import 'core/config.dart';
+import 'core/feature_flags.dart';
 import 'core/db_owner_gate.dart';
 import 'core/db_watchdog.dart';
 import 'core/revenuecat_service.dart';
@@ -203,6 +204,12 @@ Future<void> main() async {
   // Release'te EnvCache hep boş kalır (UI gösterilmez) → derleme varsayılanı.
   AppConfig.setRuntimeApiBaseUrl(
       await _step<String?>('env-cache', () => EnvCache().read(), null));
+  // Android sağlık özellikleri sunucu ayarı (yalnız Play derlemesi; iOS no-op).
+  // Önbellek varsa anında; yoksa en fazla 2 sn sunucu beklenir → yoksa lite.
+  await _step<Object?>('feature-flags', () async {
+    await FeatureFlags.load();
+    return null;
+  }, null, timeout: const Duration(seconds: 3));
   // Son bilinen premium durumunu cache'ten oku → açılıştan itibaren flaş'sız.
   final cachedPremium =
       await _step<bool>('premium-cache', () => SubscriptionCache().read(), false);

@@ -14,6 +14,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../models/quiet_hours.dart';
 import '../models/reminder.dart';
 import 'config.dart';
+import 'feature_flags.dart';
 import 'i18n.dart';
 import 'i18n_warm.dart';
 import 'modal_gate.dart';
@@ -589,7 +590,9 @@ class NotificationService {
         // Play-lite: Medical hatırlatıcı türleri (aşı/randevu/ilaç) kurulmaz;
         // mutabakat aşağıda bekleyen eski planlarını da iptal eder.
         .where((r) =>
-            !kPlayLite || const {'feed', 'nudge', 'custom'}.contains(r.type))
+            !kPlayLite ||
+            (r.type != 'vaccine' &&
+                (!liteActive || const {'feed', 'nudge', 'custom'}.contains(r.type))))
         .toList();
     if (active.isNotEmpty) await _ensurePermission();
 

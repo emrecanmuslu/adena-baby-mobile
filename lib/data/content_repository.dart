@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
-import '../core/config.dart';
+import '../core/feature_flags.dart';
 import '../core/providers.dart';
 import '../models/article.dart';
 
@@ -20,7 +20,7 @@ class ContentRepository {
     return data
         .map((e) => ArticleCategory.fromJson(e as Map<String, dynamic>))
         .where((c) =>
-            !kPlayLite || !kLiteHiddenArticleCategories.contains(c.slug))
+            !liteActive || !kLiteHiddenArticleCategories.contains(c.slug))
         .toList();
   }
 
@@ -34,7 +34,7 @@ class ContentRepository {
     return data
         .map((e) => Article.fromJson(e as Map<String, dynamic>))
         .where((a) =>
-            !kPlayLite || !kLiteHiddenArticleCategories.contains(a.categorySlug))
+            !liteActive || !kLiteHiddenArticleCategories.contains(a.categorySlug))
         .toList();
   }
 

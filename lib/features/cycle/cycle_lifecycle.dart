@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/api_error.dart';
 import '../../core/i18n.dart';
@@ -57,10 +57,10 @@ CycleModeMeta cycleModeMeta(CycleLifecycleMode m) => switch (m) {
 /// Kullanıcının ayarlardan/ana ekrandan seçebildiği hedef modlar.
 /// Play-lite: "Hamileyim" (gebelik takibi, Medical) Android'de seçilemez;
 /// TTC (ovülasyon/doğurgan pencere) Google'da "Period Tracking" → kalır.
-const selectableModes = [
+List<CycleLifecycleMode> get selectableModes => [
   CycleLifecycleMode.tracking,
   CycleLifecycleMode.ttc,
-  if (!kPlayLite) CycleLifecycleMode.pregnant,
+  if (!liteActive) CycleLifecycleMode.pregnant,
 ];
 
 /// Basit mod değişimi (tracking ↔ ttc) — yalnız bayrağı yazar.

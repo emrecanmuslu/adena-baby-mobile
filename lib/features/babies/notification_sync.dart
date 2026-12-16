@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/age.dart';
 import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/i18n.dart';
 import '../../core/leaps.dart';
 import '../../core/live_activity_service.dart';
@@ -292,11 +293,12 @@ class _HealthNotifSync extends ConsumerWidget {
     ref.watch(timezoneEpochProvider); // V23: saat dilimi değişince yeniden kur
     // Play-lite: aşı + gebelik haftası bildirimleri Medical → hep kapalı
     // (enabled:false ile çağrılınca bekleyen eski plan da iptal edilir).
-    final vaccineOn = !kPlayLite &&
+    final vaccineOn = !kPlayLite && // aşı: Android'de yalnız WebView (yerel bildirim yok)
+       
         ref.watch(notifPrefProvider(NotificationPrefs.vaccine));
     final leapOn = ref.watch(notifPrefProvider(NotificationPrefs.leap));
     final growthOn = ref.watch(notifPrefProvider(NotificationPrefs.growth));
-    final pregOn = !kPlayLite &&
+    final pregOn = !liteActive &&
         ref.watch(notifPrefProvider(NotificationPrefs.pregnancyWeek));
     final milestoneOn = ref.watch(notifPrefProvider(NotificationPrefs.milestone));
     final toothOn = ref.watch(notifPrefProvider(NotificationPrefs.tooth));

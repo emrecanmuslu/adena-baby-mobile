@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../core/config.dart';
+import '../core/feature_flags.dart';
 
 /// Kayıt tipleri (API ile ortak string değerler).
 enum RecordType {
@@ -30,7 +30,7 @@ enum RecordType {
     temperature,
   };
 
-  bool get isVisible => !kPlayLite || !liteHidden.contains(this);
+  bool get isVisible => !liteActive || !liteHidden.contains(this);
 
   static List<RecordType> get visibleValues =>
       RecordType.values.where((t) => t.isVisible).toList();

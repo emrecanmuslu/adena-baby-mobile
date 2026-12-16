@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/config.dart';
+import '../../core/feature_flags.dart';
 import '../../core/coach_tour.dart';
 import '../../core/ad_widgets.dart';
 import '../../core/age.dart';
@@ -99,7 +99,7 @@ class _ChartsViewState extends ConsumerState<ChartsView> {
         const SizedBox(height: 20),
         // Play-lite: "doktora hazır sağlık raporu" sağlık kaydı yönetimi
         // (Healthcare Services) sayılır → Android'de yok.
-        if (!kPlayLite)
+        if (!liteActive)
         _ReportButton(
             babyId: widget.babyId, baby: baby, records: records, units: units),
         const SizedBox(height: 16),
@@ -454,7 +454,7 @@ class _ChartCard extends StatelessWidget {
               Text(trp('{name} · WHO eğrisi', {'name': measure.name}),
                   style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
               // Play-lite: "Sağlıklı seyir" değerlendirme rozeti yok.
-              if (pct != null && !kPlayLite)
+              if (pct != null && !liteActive)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
