@@ -26,6 +26,7 @@ import 'core/push_service.dart';
 import 'core/restart_widget.dart';
 import 'core/config.dart';
 import 'core/feature_flags.dart';
+import 'models/record.dart';
 import 'core/db_owner_gate.dart';
 import 'core/db_watchdog.dart';
 import 'core/revenuecat_service.dart';
@@ -385,6 +386,14 @@ class _AdenaAppState extends ConsumerState<AdenaApp> with WidgetsBindingObserver
   Future<void> _showActivityBanner(String? type, Map<String, dynamic> data) async {
     final body = data['body']?.toString() ?? '';
     if (body.isEmpty) return; // sessiz push (sync_nudge/baby_update/...) → banner yok
+    // Android lite (sunucu ayarı kapalı): sağlık kaydı bildirimleri (ilaç dozu /
+    // ilaç-randevu-belirti-ateş kaydı) ön planda da gösterilmez — OS bildirimiyle
+    // (push_service) aynı kapı.
+    if (liteActive &&
+        (type == 'med_dose' ||
+            RecordType.liteHidden.any((t) => t.name == data['rtype']))) {
+      return;
+    }
     final eventId = data['event_id']?.toString() ?? '';
     if (eventId.isNotEmpty && eventId == _lastBannerEventId) return;
     if (eventId.isNotEmpty) _lastBannerEventId = eventId;
