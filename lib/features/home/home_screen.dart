@@ -26,7 +26,6 @@ import '../../core/units.dart';
 import '../../data/community_repository.dart';
 import '../../data/content_repository.dart';
 import '../../data/health_repository.dart';
-import '../../data/home_nudge_prefs.dart';
 import '../../data/leap_repository.dart';
 import '../../data/local_session.dart';
 import '../../data/subscription_repository.dart';
@@ -45,7 +44,7 @@ import '../health/medication_widgets.dart';
 import 'expecting_home.dart';
 import 'home_layout.dart';
 import 'home_layout_editor.dart';
-import 'yesterday_recap_sheet.dart';
+import 'yesterday_recap_card.dart';
 import '../records/add_record_sheet.dart';
 import '../records/record_controller.dart';
 import '../records/record_form.dart';
@@ -69,9 +68,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // Ana sayfa sekmesi scroll'u — alt menüde zaten Ana sayfadayken tekrar
   // dokununca en üste kaydırmak için (yaygın "geri başa dön" davranışı).
   final _homeScroll = ScrollController();
-  // "Dün nasıl geçti?" popup'ı bu State ömründe yalnız BİR kez denenir (veri
-  // geldikten sonra); gün-bazlı asıl tekrar-önleme HomeNudgePrefs'te.
-  bool _yesterdaySummaryAttempted = false;
 
   @override
   void initState() {
@@ -200,21 +196,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  /// "Dün nasıl geçti?" sabah özeti — günün ilk açılışında (gün başına en
-  /// fazla bir kez). Başka bir modal sıradaysa ya da dün hiç kayıt yoksa
-  /// gösterilmez. Hesap + çizim: yesterday_recap_sheet.dart.
-  Future<void> _maybeShowYesterdaySummary(Baby baby) async {
-    if (ModalGate.isBlocked) return;
-    final id = 'yesterday_${baby.id}';
-    if (await HomeNudgePrefs.instance.shownToday(id)) return;
-    if (!mounted) return;
-    final bundle = await loadYesterdayRecap(ref, baby);
-    if (bundle == null || !mounted || ModalGate.isBlocked) return;
-    await HomeNudgePrefs.instance.markShownToday(id);
-    if (!mounted) return;
-    await showYesterdayRecap(context, ref, baby, bundle);
-  }
-
   @override
   Widget build(BuildContext context) {
     final baby = ref.watch(activeBabyProvider);
@@ -234,23 +215,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final nowHas = next.asData?.value.isNotEmpty ?? false;
         if (wasEmpty && nowHas) _afterFirstRecord();
       });
-    }
-
-    // "Dün nasıl geçti?" popup'ı — dünün kayıtları oturur oturmaz, State
-    // ömründe bir kez değerlendirilir.
-    if (!_yesterdaySummaryAttempted && !baby.isExpecting) {
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final yesterday = today.subtract(const Duration(days: 1));
-      final yAsync = ref.watch(dayRecordsProvider((babyId: baby.id, day: yesterday)));
-      final yRecs = yAsync.asData?.value;
-      if (yRecs != null) {
-        _yesterdaySummaryAttempted = true;
-        if (yRecs.isNotEmpty) {
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => _maybeShowYesterdaySummary(baby));
-        }
-      }
     }
 
     // Süren sayaç + beslenme bildirimleri artık TÜM bebekler için FamilyNotificationSync
@@ -892,6 +856,9 @@ class _HomeTabState extends ConsumerState<_HomeTab> {
           const BackupNagBanner(),
           // Paylaşılan bebek + sahip premium bitti: eklenenler yalnız yerelde kalıyor.
           const SharedReadonlyBanner(),
+          // "Dün nasıl geçti?" — sabah, kapatılabilir kart (modal değil).
+          if (ref.watch(activeBabyProvider) case final b? when b.id == babyId)
+            YesterdayRecapCard(key: ValueKey('recap-${b.id}'), baby: b),
           if (ongoing != null) _SleepBanner(sleep: ongoing),
           if (ongoingBreast != null) _BreastBanner(feed: ongoingBreast),
           _EditableSec(
