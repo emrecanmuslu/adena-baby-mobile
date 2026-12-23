@@ -87,7 +87,16 @@ jobs:
           --dart-define=PLAY_LITE=true
           --build-number=${{ steps.vc.outputs.code }}
 
+      # Play API'nin changesNotSentForReview davranisi uygulamanin durumuna bagli:
+      #  - Gonderilmemis bekleyen degisiklik VARKEN bayrak ZORUNLU; yoksa commit
+      #    "Changes cannot be sent for review automatically" ile reddedilir (v1.4.16).
+      #  - Bekleyen degisiklik YOKKEN bayrak YASAK; "Changes are sent for review
+      #    automatically. The query parameter changesNotSentForReview must not be
+      #    set." ile reddedilir (v1.9.4, 2026-12-23).
+      # Bu yuzden once bayrakla dene, reddedilirse bayraksiz tekrar yukle.
       - name: Play'e yükle
+        id: play_upload
+        continue-on-error: true
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -95,12 +104,17 @@ jobs:
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ github.event.inputs.track || 'alpha' }}
           status: completed
-          # Play API, uygulamada incelemeye gonderilmemis bekleyen degisiklik
-          # varken edit'i otomatik incelemeye yollayamiyor ve commit'i reddediyor
-          # ("Changes cannot be sent for review automatically" — v1.4.16 boyle
-          # patladi). Bu bayrakla surum commit edilir; incelemeye gonderme islemi
-          # Play Console UI'dan ELLE yapilir.
           changesNotSentForReview: true
+
+      - name: Play'e yükle (bayraksız tekrar)
+        if: steps.play_upload.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.adenababy.adena_baby
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ github.event.inputs.track || 'alpha' }}
+          status: completed
 
       - name: AAB'yi artifact olarak da sakla
         uses: actions/upload-artifact@v4
