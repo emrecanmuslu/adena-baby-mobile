@@ -90,6 +90,14 @@ flutter {
     source = "../.."
 }
 
+// RevenueCat'in Amazon Appstore modülü consumer kurallarında `-dontoptimize` taşıyor;
+// R8'de bu global olduğu için TÜM uygulamanın optimizasyonunu kapatıyordu → Play
+// "DEX kodu optimizasyonu %0" uyarısı (son tarih Şub 2027). Amazon mağazasını
+// kullanmıyoruz (Purchases yalnız Google Play ile yapılandırılıyor) → modülü dışla.
+configurations.all {
+    exclude(group = "com.revenuecat.purchases", module = "purchases-store-amazon")
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Widget saf mantığı (WidgetLogic) için JVM birim testleri; org.json android.jar'da
